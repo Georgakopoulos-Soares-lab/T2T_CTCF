@@ -1,13 +1,13 @@
 # Load necessary libraries
 suppressPackageStartupMessages({
   suppressWarnings({
+    library("purrr", quietly = TRUE, verbose = FALSE)
     library("dplyr", quietly = TRUE, verbose = FALSE)
     library("GenomicRanges", quietly = TRUE, verbose = FALSE)
     library("readr", quietly = TRUE, verbose = FALSE)
     library("fs", quietly = TRUE, verbose = FALSE)
     library("yaml", quietly = TRUE, verbose = FALSE)
     library("rtracklayer", quietly = TRUE, verbose = FALSE)
-    library("tidyr", quietly = TRUE, verbose = FALSE)
   })
 })
 
@@ -25,32 +25,51 @@ plots <- fs::path(res_path, "plots") # Path to store any generated plots
 
 gat_dir <- fs::path(res_path, "misc", "gat")
 
-# Read RepeatMasker transposable element BED file
-# Format it and then convert to GRanges
-rmsk_df <- read_tsv(
+# Load the new satellite annotations
+new_sats <- rtracklayer::import(
+  fs::path(data_path, "chm13", "chm13v2.0_new-satellites_2022DEC.bed"),
+  format = "BED"
+)
+
+# Filter to keep ajax satellites
+ajax_gr <- new_sats[
+  new_sats$name == "ajax"
+]
+
+# Load teucer data into a dataframe
+teucer_df <- readr::read_tsv(
   fs::path(data_path, "chm13", "chm13v2.0_RepeatMasker_4.1.2p1.2022Apr14.bed"),
   show_col_types = FALSE,
   col_names = c(
-    "seqnames", "start", "end",
-    "name", "score", "strand",
-    "class", "subclass",
-    "perc_subs", "index"
+   "seqnames", "start", "end",
+   "name", "score", "strand",
+   "class", "subclass",
+   "itemRgb", "blockCount",
+   "blockSizes", "blockStarts",
+   "RM index", "orig_out"
   )
+) |>
+  dplyr::select(
+    seqnames, start, end, name, strand, class, subclass
+  ) |>
+  dplyr::filter(
+    grepl("teucer", name)
+  )
+
+# Convert teucer dataframe into a GRanges object
+teucer_gr <- makeGRangesFromDataFrame(
+    teucer_df,
+    keep.extra.columns = TRUE
 )
 
-# Filter to keep only Teucer satellites and convert to GRanges
-teucer_sats <- rmsk_df |>
-  dplyr::filter(grepl("teucer", name))
+# Keep only teucer ranges that are next to the ajax satellites
+teucer_gr <- subsetByOverlaps(teucer_gr, ajax_gr, maxgap = 100, ignore.strand = TRUE)
+teucer_gr$name <- "."
 
-teucer_sats_gr <- makeGRangesFromDataFrame(
-  teucer_sats,
-  keep.extra.columns = FALSE
-)
-
-strand(teucer_sats_gr) <- "*"
+strand(teucer_gr) <- "*"
 
 rtracklayer::export(
-  teucer_sats_gr,
+  teucer_gr,
   fs::path(gat_dir, "teucer.bed"),
   format = "BED"
 )

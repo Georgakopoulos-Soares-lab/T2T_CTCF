@@ -106,7 +106,7 @@ chm13_censat_gr$censat_type <- censat_mapping[chm13_censat_gr$type]
 
 # Store the BigWig file containg conservation
 # scores among primates as a pointer for fast access
-conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.3.bw"))
+conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.2.bw"))
 
 # Create a function which adds mean conservation scores
 # to a GRanges object
@@ -272,7 +272,7 @@ facet_grid <- ggplot(
     xintercept = 0.75,
     linetype = "dashed",
     linewidth = 0.75,
-    color = "#e1cc97"
+    color = "#826067"
   ) +
   geom_boxplot(outlier.size = 0.05, linewidth = 0.2) +
   geom_text(

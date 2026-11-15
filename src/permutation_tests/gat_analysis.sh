@@ -60,8 +60,8 @@ gat-run.py \
     --annotation-file="$GAT_dir"/teucer.bed \
     --isochore-bed-file="$GAT_dir"/isochores.bed \
     --counter=segment-overlap \
-    --num-samples=100 \
-    --num-threads=4 \
+    --num-samples=1000 \
+    --num-threads=10 \
     --random-seed=42 \
     --log="$log_dir"/gat.log \
     --verbose=5 > "$GAT_dir"/teucer_GAT_results.tsv

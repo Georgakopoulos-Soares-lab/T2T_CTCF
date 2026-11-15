@@ -94,9 +94,9 @@ isochores <- rtracklayer::import(
   fs::path(res_path, "misc", "gat", "isochores.bed")
 )
 
-N_ITER <- 10 # number of permutations
+N_ITER <- 10000 # number of permutations
 SEED <- 42 # random seed so that results are reprodusible
-WORKERS <- 9 # number of cores to use
+WORKERS <- 120 # number of cores to use
 BPP <- MulticoreParam(workers = WORKERS)
 
 # Create a list with the arguments that are used to create the coverage matrix
@@ -272,6 +272,23 @@ target_start <- min(target_idx)
 target_end   <- max(target_idx)
 n_bins <- ncol(ajax_mat)
 
+# Load GAT results, they are also performed with similar isochores and with
+# similar settings 10000 permutations not chromosome restricted
+teucer_gat_results <- read_tsv(
+  fs::path(res_path, "misc", "gat", "teucer_GAT_results.tsv"),
+  show_col_types = FALSE
+) |>
+  dplyr::select(track, fold, qvalue) |>
+  dplyr::rename(group = track) |>
+  dplyr::mutate(
+    label = dplyr::case_when(
+      qvalue < 0.001 ~ "italic(q) < 0.001",
+      qvalue < 0.01 ~ "italic(q) < 0.01",
+      qvalue < 0.05 ~ "italic(q) < 0.05",
+      TRUE ~ sprintf("italic(q) == %.2f", qvalue)
+    )
+  )
+
 # Create the metaprofile plot and save to a PDF
 ajax_metaplot <- ggplot(
   plot_df, aes(x = bin)
@@ -303,6 +320,15 @@ ajax_metaplot <- ggplot(
     linewidth = 0.5,
     linetype = "dashed"
   ) +
+  annotate(
+    "text",
+    x = (upstream_n - target_n / 2) - 10,
+    y = 0.8,
+    label = teucer_gat_results$label,
+    size = 6 / .pt,
+    vjust = -0.5,
+    parse = TRUE
+  ) +
   scale_x_continuous(
     breaks = c(1, upstream_n, upstream_n + target_n, n_bins),
     labels = c("-1.5 Kb", "Start", "End", "+1.5 Kb"),
@@ -310,7 +336,7 @@ ajax_metaplot <- ggplot(
   ) +
   scale_y_continuous(
     breaks = scales::breaks_width(0.25),
-    expand = expansion(mult = c(0.05, 0.05))
+    expand = expansion(mult = c(0.05, 0.1))
   ) +
   labs(x = "Ajax-Teucer arrays", y = "CTCF coverage") +
   theme_classic() +

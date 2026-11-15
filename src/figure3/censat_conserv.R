@@ -101,7 +101,7 @@ mcols(chm13_censat_gr)[, c("score", "itemRgb", "thick")] <- NULL
 
 # Store the BigWig file containg conservation
 # scores among primates as a pointer for fast access
-conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.3.bw"))
+conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.2.bw"))
 
 # Create a function which adds mean conservation scores
 # to a GRanges object
@@ -153,24 +153,19 @@ chm13_gr <- add_mean_conservation(
   conserv_bw
 )
 
-# Find overlaps between CTCF sites and CenSat regions
-hits <- findOverlaps(chm13_gr, chm13_censat_gr, ignore.strand = TRUE)
+# Find overlahits <- findOverlaps(chm13_gr, chm13_censat_gr, ignore.strand = TRUE)
+hit_list <- as(hits, "List")  # one element per CTCF site, in chm13_gr order
 
-# Initialize the censat_type column as NA for all CTCF sites
-chm13_gr$censat_type <- NA
+# Collapse the values of all overlapping CenSat regions into one string per site
+collapse_overlaps <- function(values, hit_list, sep = ";") {
+  per_site <- unique(extractList(values, hit_list))
+  out <- unstrsplit(per_site, sep = sep)
+  out[lengths(per_site) == 0] <- NA_character_
+  out
+}
 
-# For each CTCF site that overlaps a censat region, assign the type
-overlap_types <- split(
-  chm13_censat_gr$type[subjectHits(hits)],
-  queryHits(hits)
-)
-
-# Assign back to the CTCF sites and
-# map the short codes to full CenSat names
-collapsed <- vapply(overlap_types, paste, character(1), collapse = ";")
-
-chm13_gr$censat_type <- NA_character_
-chm13_gr$censat_type[as.integer(names(collapsed))] <- collapsed
+chm13_gr$censat_type <- collapse_overlaps(chm13_censat_gr$type, hit_list)
+chm13_gr$censat_name <- collapse_overlaps(chm13_censat_gr$name, hit_list)
 
 # Convert the GRanges object to a dataframe for easier plotting
 ctcf_sites_df <- as.data.frame(chm13_gr)

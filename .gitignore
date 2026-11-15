@@ -68,3 +68,11 @@ notebook*
 config.yml
 *.xml
 CTCF_submission/
+src/dimelo_seq_analysis/
+src/dimelo_seq_analysis/dimelo-toolkit
+src/dimelo_seq_analysis/ont-guppy
+src/dimelo_seq_analysis/rerio
+src/dimelo_seq_analysis/test.sh
+src/dimelo_seq_analysis/slurm_*
+src/dimelo_seq_analysis/run_dimelo_parallel.sh
+src/gat

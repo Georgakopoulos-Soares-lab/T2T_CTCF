@@ -67,7 +67,7 @@ chm13_gr <- load_fimo_results(fs::path(fimo_res, "chm13"))
 
 # Store the BigWig file containg conservation
 # scores among primates as a pointer for fast access
-conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.3.bw"))
+conserv_bw <- BigWigFile(fs::path(data, "primates", "approach2.scores_v0.2.bw"))
 
 # Sort CHM13 FIMO results by genomic coordinates
 # to improve the I/O speed of the conservation BigWig

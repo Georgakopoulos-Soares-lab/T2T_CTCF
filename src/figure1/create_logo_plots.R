@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 
 # Read the configuration YAML file that stores
 # the paths of the directories used throughout the analysis
-config <- read_yaml("../config.yml")
+config <- read_yaml("../../config.yml")
 
 res_path <- fs::path(config$res) # Path containing all results
 
@@ -24,10 +24,14 @@ create_logo_plot <- function(
   mot <- universalmotif::read_meme(input_file)
 
   p <- universalmotif::view_motifs(mot, use.type = "ICM") +
+    ggplot2::guides(x = ggplot2::guide_axis(n.dodge = 2)) +
     theme(
-      axis.text.x  = element_text(size = 4),
+      axis.text.x  = element_text(size = 6),
       axis.text.y  = element_text(size = 6),
       axis.title.y = element_text(size = 8),
+      axis.line.x  = element_blank(),
+      axis.ticks.x = element_line(colour = "black", linewidth = 0.15),
+      axis.ticks.length.x = unit(1.5, "pt"),      
       plot.background = NULL
     )
 

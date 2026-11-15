@@ -16,7 +16,7 @@ suppressPackageStartupMessages({
 
 # Read the configuration YAML file that stores
 # the paths of the directories used throughout the analysis
-config <- read_yaml("../../config.yml")
+config <- read_yaml("../config.yml")
 
 res_path <- fs::path(config$res) # Path containing all results
 # Path containing FIMO results for T2T primates
@@ -164,7 +164,8 @@ gsat_density <- gsat_per_chrom_df |>
   dplyr::mutate(
     sig      = tidyr::replace_na(sig, ""),
     density  = sites / total_len_bp * 1e6,
-    seqnames = factor(seqnames, levels = paste0("chr", c(1:22, "X", "Y")))
+    seqnames = factor(seqnames, levels = paste0("chr", c(1:22, "X", "Y"))),
+    motif = factor(motif, levels = c("MA1930.2", "MA1929.2", "MA0139.2"))
   ) |>
   droplevels()
 
@@ -181,7 +182,7 @@ per_mat_per_chrom_plot <- ggplot(gsat_density, aes(x = seqnames, y = density, fi
     axis.text = element_text(size = 6),
     axis.title = element_text(size = 8),
     strip.background = element_blank(),
-    strip.text = element_text(face = "bold", size = 10),
+    strip.text = element_text(face = "bold", size = 8),
     panel.grid.major.y = element_line(color = "gray90", linewidth = 0.3),
     panel.grid.major.x = element_line(color = "gray90", linewidth = 0.3),
     plot.background = NULL
