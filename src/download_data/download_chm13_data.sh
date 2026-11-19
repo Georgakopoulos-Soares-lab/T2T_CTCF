@@ -54,6 +54,8 @@ chm13_urls=(
     # Fiber-seq generated accessibility track
     "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/browser/CHM13/bbi/all.percent.accessible.bw"
 
+    "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/chain/v1_nflo/chm13v2-grch38.chain"
+
 )
 
 printf '%s\n' "${chm13_urls[@]}" | parallel -j 8 wget

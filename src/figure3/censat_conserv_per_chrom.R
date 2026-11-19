@@ -146,13 +146,6 @@ add_mean_conservation <- function(
   gr
 }
 
-# Add conservation scores to both FIMO results and
-# CenSat regions
-chm13_censat_gr <- add_mean_conservation(
-  chm13_censat_gr,
-  conserv_bw
-)
-
 chm13_gr <- add_mean_conservation(
   chm13_gr,
   conserv_bw
@@ -203,6 +196,20 @@ ctcf_counts <- ctcf_sites_df |>
 # Remove chr prefix from chromosomes for ease of plotting
 ctcf_counts$seqnames <- gsub("^chr", "", ctcf_counts$seqnames)
 
+# subtract() returns a GRangesList parallel to censat: each CenSat interval
+# becomes 0, 1, or several pieces after CTCF bases are cut out of it
+pieces <- subtract(chm13_censat_gr, chm13_gr)
+
+censat_no_ctcf_gr <- unlist(pieces, use.names = FALSE)
+mcols(censat_no_ctcf_gr) <- mcols(chm13_censat_gr)[rep(seq_along(chm13_censat_gr), lengths(pieces)), , drop = FALSE]
+
+# Add conservation scores to both FIMO results and
+# CenSat regions
+censat_no_ctcf_gr <- add_mean_conservation(
+  censat_no_ctcf_gr,
+  conserv_bw
+)
+
 # Combine conservation data for the full CenSat regions
 # and the CTCF sites within them
 plot_df <- rbind(
@@ -211,7 +218,7 @@ plot_df <- rbind(
       c("seqnames", "mean_conservation", "censat_type")
     ) |>
     mutate(cat = "CTCF"),
-  as.data.frame(chm13_censat_gr) |>
+  as.data.frame(censat_no_ctcf_gr) |>
     dplyr::select(
       c("seqnames", "mean_conservation", "censat_type")
     ) |>

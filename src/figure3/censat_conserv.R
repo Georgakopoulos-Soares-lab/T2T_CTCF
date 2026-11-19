@@ -15,9 +15,10 @@ suppressPackageStartupMessages({
   })
 })
 
+
 # Read the configuration YAML file that stores
 # the paths of the directories used throughout the analysis
-config <- read_yaml("../../config.yml")
+config <- read_yaml("../config.yml")
 
 res_path <- fs::path(config$res) # Path containing all results
 # Path containing FIMO results for T2T primates
@@ -141,19 +142,12 @@ add_mean_conservation <- function(
   gr
 }
 
-# Add conservation scores to both FIMO results and
-# CenSat regions
-chm13_censat_gr <- add_mean_conservation(
-  chm13_censat_gr,
-  conserv_bw
-)
-
 chm13_gr <- add_mean_conservation(
   chm13_gr,
   conserv_bw
 )
 
-# Find overlahits <- findOverlaps(chm13_gr, chm13_censat_gr, ignore.strand = TRUE)
+hits <- findOverlaps(chm13_gr, chm13_censat_gr, ignore.strand = TRUE)
 hit_list <- as(hits, "List")  # one element per CTCF site, in chm13_gr order
 
 # Collapse the values of all overlapping CenSat regions into one string per site
@@ -187,6 +181,20 @@ ctcf_counts <- ctcf_sites_df |>
 # Add full names to each CenSat type
 chm13_censat_gr$censat_type <- censat_mapping[chm13_censat_gr$type]
 
+# subtract() returns a GRangesList parallel to censat: each CenSat interval
+# becomes 0, 1, or several pieces after CTCF bases are cut out of it
+pieces <- subtract(chm13_censat_gr, chm13_gr)
+
+censat_no_ctcf_gr <- unlist(pieces, use.names = FALSE)
+mcols(censat_no_ctcf_gr) <- mcols(chm13_censat_gr)[rep(seq_along(chm13_censat_gr), lengths(pieces)), , drop = FALSE]
+
+# Add conservation scores to both FIMO results and
+# CenSat regions
+censat_no_ctcf_gr <- add_mean_conservation(
+  censat_no_ctcf_gr,
+  conserv_bw
+)
+
 # Combine conservation data for the full CenSat regions
 # and the CTCF sites within them
 plot_df <- rbind(
@@ -195,7 +203,7 @@ plot_df <- rbind(
       c("censat_type", "mean_conservation")
     ) |>
     dplyr::mutate(cat = "CTCF"),
-  as.data.frame(chm13_censat_gr) |>
+  as.data.frame(censat_no_ctcf_gr) |>
     dplyr::select(
       c("censat_type", "mean_conservation")
     ) |>

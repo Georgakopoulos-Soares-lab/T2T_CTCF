@@ -64,7 +64,7 @@ primate_urls=(
     "https://genomeark.s3.amazonaws.com/species/Pan_troglodytes/mPanTro3/assembly_curated/repeats/mPanTro3_v2.0.SD_v1.0.bb"
 
     # Conservation scores of homo sapiens compared to the primate assemblies
-    "https://garrisonlab.s3.amazonaws.com/t2t-primates/wfmash-v0.13.0/conservation/approach2_with_cds/chm13_1/scores/approach2.scores_v0.3.bw"
+    "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/browser/CHM13/bbi/approach2.scores_v0.2.bw"
 )
 
 printf '%s\n' "${primate_urls[@]}" | parallel -j 12 wget -c --tries=3 --timeout=60
